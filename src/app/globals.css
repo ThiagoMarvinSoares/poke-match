@@ -1,26 +1,293 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #0a0a10;
+  --color-surface: #14141f;
+  --color-surface-2: #1c1c2b;
+  --color-line: #2b2b3d;
+  --color-text: #f6f6f9;
+  --color-text-2: #a3a3ba;
+  --color-text-3: #6d6d85;
+  --color-accent: #ffcb05;
+  --color-accent-ink: #1a1500;
+
+  /* série do radar — par validado para separação em daltonismo (ΔE 26.8) */
+  --color-series-user: #3987e5;
+  --color-series-partner: #d95926;
+
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: var(--font-pixel), ui-monospace, monospace;
+
+  /* carcaça do Pokédex de Kanto */
+  --color-dex-shell: #e0443a;
+  --color-dex-shell-dark: #9d1f1a;
+  --color-dex-shell-light: #f4695c;
+
+  /* a tela é um LCD retroiluminado, não um monitor de fósforo: papel claro,
+     tinta azul-noite. Todo o resto do aparelho herda daqui. */
+  --color-dex-screen: #f2f7fd;
+  --color-dex-screen-2: #ffffff;
+  --color-dex-line: #d2ddec;
+  --color-dex-text: #17233c;
+  --color-dex-dim: #5b6b87;
+
+  --animate-shake: shake 0.6s ease-in-out;
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  --animate-pop: pop 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  --animate-flash: flash 0.65s ease-out both;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-drift: drift 14s linear infinite;
+  --animate-spin-slow: spin 22s linear infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes shake {
+  0%,
+  100% {
+    transform: rotate(0) translateY(0);
+  }
+  15% {
+    transform: rotate(-16deg) translateY(-6px);
+  }
+  30% {
+    transform: rotate(14deg) translateY(0);
+  }
+  45% {
+    transform: rotate(-12deg) translateY(-4px);
+  }
+  60% {
+    transform: rotate(10deg) translateY(0);
+  }
+  80% {
+    transform: rotate(-5deg);
   }
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* folhas atravessando a tela do hero, levadas pelo vento */
+@keyframes drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-120px, 320px, 0) rotate(220deg);
+  }
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-ink);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* o app é uma coluna estreita centrada, como um app de celular de verdade */
+.app-shell {
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* esconde a barra de rolagem das faixas horizontais sem perder o gesto */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ------------------------------------------------------ hero da abertura */
+
+/* A foto do vale (public/background.png) entra por <Image fill> em `Backdrop`,
+   não por background-image: assim o Next serve WebP no tamanho de cada tela em
+   vez do PNG de 1,9 MB em todas.
+
+   O véu escurece o céu porque a foto é clara no meio (nuvens) e o texto é
+   branco — sem ele a chamada some sobre as nuvens. */
+.hero-veil {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 18, 44, 0.42) 0%,
+    rgba(6, 18, 44, 0.22) 30%,
+    rgba(6, 18, 44, 0.07) 52%,
+    transparent 68%
+  );
+}
+
+.hero-copy {
+  text-shadow: 0 2px 14px rgba(4, 14, 36, 0.55);
+}
+
+/* --------------------------------------------------- carcaça do Pokédex */
+
+/* O fundo das telas da Pokédex é a moldura de `DexBackdrop`, por <Image>. */
+
+/* A tab bar é a faixa da pokébola: metade vermelha embaixo da tela, com o fio
+   branco por cima fazendo a divisão. Antes era a barra cinza-tinta do sistema,
+   que não pertencia a lugar nenhum do app.
+
+   O vermelho escurece até #9d1f1a na base porque é lá que ficam os rótulos: em
+   branco sobre o vermelho claro do topo eles dariam 4,2:1, abaixo do mínimo. */
+.tab-bar {
+  background: linear-gradient(
+    180deg,
+    var(--color-dex-shell) 0%,
+    var(--color-dex-shell-dark) 100%
+  );
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 -10px 28px -14px rgba(0, 0, 0, 0.75);
+}
+
+.dex-shell {
+  background: linear-gradient(
+    165deg,
+    var(--color-dex-shell-light) 0%,
+    var(--color-dex-shell) 22%,
+    var(--color-dex-shell-dark) 100%
+  );
+  border-radius: 1.75rem 1.75rem 1.25rem 1.25rem;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+    0 18px 40px -12px rgba(0, 0, 0, 0.8);
+}
+
+/* a moldura funda em volta da tela, como o plástico rebaixado do aparelho */
+.dex-bezel {
+  background: linear-gradient(180deg, #b7b7c2 0%, #8f8f9c 100%);
+  border-radius: 0.9rem;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.dex-screen {
+  background:
+    linear-gradient(172deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 22%),
+    radial-gradient(120% 80% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 60%),
+    var(--color-dex-screen);
+  border-radius: 0.5rem;
+  box-shadow:
+    inset 0 0 0 1px rgba(23, 35, 60, 0.08),
+    inset 0 2px 10px rgba(23, 35, 60, 0.16);
+  position: relative;
+  /* sem isso qualquer conteúdo largo vaza por cima do bezel e da carcaça */
+  overflow: hidden;
+}
+
+/* seletor de região/tipo desenhado como campo de LCD */
+.dex-select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-dex-dim) 50%),
+    linear-gradient(135deg, var(--color-dex-dim) 50%, transparent 50%);
+  background-position:
+    calc(100% - 11px) calc(50% - 1px),
+    calc(100% - 7px) calc(50% - 1px);
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+
+/* O reflexo do vidro é fundo da própria tela, não uma camada por cima: como
+   pseudo-elemento ele pintava sobre o texto e lavava o cabeçalho. */
+
+/* a lente azul da esquerda, com o brilho deslocado do vidro convexo */
+.dex-lens {
+  background: radial-gradient(circle at 34% 30%, #9fd8ff 0%, #2f7fd0 45%, #14406e 100%);
+  box-shadow:
+    inset 0 0 8px rgba(0, 0, 0, 0.5),
+    0 0 0 3px rgba(255, 255, 255, 0.55),
+    0 0 0 6px rgba(0, 0, 0, 0.22),
+    0 0 18px rgba(96, 178, 255, 0.5);
+}
+
+.dex-led {
+  box-shadow:
+    inset 0 -1px 2px rgba(0, 0, 0, 0.45),
+    0 0 6px currentColor;
+}
+
+/* botão físico: relevo em cima, sombra embaixo */
+.dex-button {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.32),
+    0 2px 3px rgba(0, 0, 0, 0.4);
+}
+
+.dex-dpad {
+  background: linear-gradient(160deg, #3a3a44 0%, #1e1e26 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 2px 4px rgba(0, 0, 0, 0.5);
 }

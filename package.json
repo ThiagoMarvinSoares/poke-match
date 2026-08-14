@@ -3,10 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 4400",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "start": "next start -p 4400",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dataset": "tsx scripts/build-dataset.ts",
+    "validate": "tsx scripts/validate-matching.ts",
+    "validate:contexto": "tsx scripts/measure-context.ts"
   },
   "dependencies": {
     "next": "16.3.0",
@@ -21,7 +26,9 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "tsx": "^4.23.12",
+    "typescript": "^5",
+    "vitest": "^4.1.10"
   },
   "packageManager": "pnpm@11.13.0"
 }
