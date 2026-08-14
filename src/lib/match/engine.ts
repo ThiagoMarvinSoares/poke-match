@@ -38,9 +38,9 @@ export const CANDIDATE_POOL = 60
  * candidato visível na própria tela — o que fazia o app parecer quebrado.
  *
  * Baixar para 1.4 devolve o comando à afinidade (gap mediano 5.0 → 0.5,
- * correlação 0.84 → 0.91). Como temperatura e raridade estavam entrelaçadas
- * no mesmo parâmetro, os pesos em RARITY_WEIGHT foram reapertados junto para
- * manter lendário em ~0.15%.
+ * correlação 0.84 → 0.91). É esse softmax agudo que depois permitiu subir os
+ * pesos de RARITY_WEIGHT sem perder o comando da afinidade — ver a tabela lá
+ * para o raciocínio e os números.
  */
 export const TEMPERATURE = 1.4
 

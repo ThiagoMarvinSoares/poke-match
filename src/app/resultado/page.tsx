@@ -67,7 +67,7 @@ export default function ResultPage() {
         <Pokeball className="size-24 opacity-40" />
         <h1 className="mt-8 text-2xl font-bold">Nenhum parceiro por aqui</h1>
         <p className="mt-2 max-w-xs text-sm text-text-2">
-          Responda as doze perguntas para descobrir qual Pokémon combina com você.
+          Responda as trinta perguntas para descobrir qual Pokémon combina com você.
         </p>
         <Link
           href="/quiz"
@@ -226,7 +226,10 @@ export default function ResultPage() {
                 className="rounded-2xl border border-line bg-surface p-4"
               >
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm font-semibold" style={{ color: meta.accent }}>
+                  <span
+                    className="text-sm font-semibold"
+                    style={{ color: meta.accent }}
+                  >
                     {meta.label}
                   </span>
                   <span className="text-xs tabular-nums text-text-3">
@@ -234,9 +237,9 @@ export default function ResultPage() {
                   </span>
                 </div>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-text-2">
-                  {side} — {meta.description.toLowerCase().replace(/\.$/, '')}. Seu nível
-                  está {levelLabel(entry.user)}, e o de {displayName(pokemon.name)}{' '}
-                  também.
+                  {side} — {meta.description.toLowerCase().replace(/\.$/, '')}. Seu
+                  nível está {levelLabel(entry.user)}, e o de{' '}
+                  {displayName(pokemon.name)} também.
                 </p>
               </li>
             )
@@ -294,10 +297,9 @@ export default function ResultPage() {
           <div className="px-5">
             <h2 className="text-lg font-bold">Outros que combinaram</h2>
             <p className="mt-1 text-sm text-text-2">
-              Também ficaram entre os 60 mais próximos do seu perfil. Um ou outro
-              pode até pontuar mais alto — normalmente é alguém mais raro ou já
-              evoluído, e o parceiro inicial dá preferência a quem ainda tem
-              estrada pela frente.
+              Também ficaram entre os 60 mais próximos do seu perfil. Um ou outro pode
+              até pontuar mais alto — normalmente é alguém mais raro ou já evoluído, e o
+              parceiro inicial dá preferência a quem ainda tem estrada pela frente.
             </p>
           </div>
 

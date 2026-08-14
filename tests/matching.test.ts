@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
 
 import { affinityBetween, match, seedFrom, CANDIDATE_POOL } from '@/lib/match/engine'
 import { userTraitVector, rawScores, TRAIT_RANGE } from '@/lib/match/calibrate'
-import { PREFERENCES, QUIZ } from '@/lib/match/quiz'
+import { PREFERENCES, QUESTIONS_PER_TRAIT, QUIZ, QUIZ_BY_TRAIT } from '@/lib/match/quiz'
 import { seededRandom } from '@/lib/match/rng'
 import { TRAIT_IDS, type TraitId } from '@/lib/match/types'
 import { rarityTierOf, percentileRanks } from '@/lib/match/traits'
@@ -99,10 +99,7 @@ describe('questionário', () => {
   it('não tem alternativa decorativa', () => {
     for (const question of QUIZ) {
       for (const option of question.options) {
-        const total = Object.values(option.weights).reduce(
-          (a, b) => a + Math.abs(b),
-          0,
-        )
+        const total = Object.values(option.weights).reduce((a, b) => a + Math.abs(b), 0)
         expect(total, `${question.id}/${option.id} não pesa em nada`).toBeGreaterThan(0)
       }
     }
@@ -111,8 +108,12 @@ describe('questionário', () => {
   it('exercita cada eixo nos dois sentidos', () => {
     for (const trait of TRAIT_IDS) {
       const weights = QUIZ.flatMap((q) => q.options.map((o) => o.weights[trait] ?? 0))
-      expect(weights.filter((w) => w > 0).length, `${trait} positivo`).toBeGreaterThan(2)
-      expect(weights.filter((w) => w < 0).length, `${trait} negativo`).toBeGreaterThan(1)
+      expect(weights.filter((w) => w > 0).length, `${trait} positivo`).toBeGreaterThan(
+        2,
+      )
+      expect(weights.filter((w) => w < 0).length, `${trait} negativo`).toBeGreaterThan(
+        1,
+      )
       expect(TRAIT_RANGE[trait].max - TRAIT_RANGE[trait].min).toBeGreaterThan(8)
     }
   })
@@ -123,6 +124,55 @@ describe('questionário', () => {
       expect(new Set(question.options.map((o) => o.id)).size).toBe(
         question.options.length,
       )
+    }
+  })
+
+  it('dá a cada eixo o mesmo número de perguntas dedicadas', () => {
+    for (const trait of TRAIT_IDS) {
+      expect(QUIZ_BY_TRAIT[trait], trait).toHaveLength(QUESTIONS_PER_TRAIT)
+      for (const question of QUIZ_BY_TRAIT[trait]) {
+        expect(question.trait, question.id).toBe(trait)
+      }
+    }
+    expect(QUIZ).toHaveLength(TRAIT_IDS.length * QUESTIONS_PER_TRAIT)
+  })
+
+  it('espalha as alternativas ao longo do eixo medido', () => {
+    // a escada +3/+1/-1/-3 é o que faz a pergunta medir intensidade, e não só
+    // presença: sem os dois extremos o eixo nunca chega às pontas da régua
+    for (const question of QUIZ) {
+      const own = question.options.map((o) => o.weights[question.trait] ?? 0)
+      expect(own, question.id).toContain(3)
+      expect(own, question.id).toContain(1)
+      expect(own, question.id).toContain(-1)
+      expect(own, question.id).toContain(-3)
+    }
+  })
+
+  it('oferece em cada pergunta uma saída que não é ponto da escada', () => {
+    // a quinta alternativa cobre jeito de viver (ficar em casa, resolver junto,
+    // terceirizar) em vez de intensidade — peso zero no eixo medido para não
+    // distorcer a régua, e pelo menos dois outros eixos informados
+    for (const question of QUIZ) {
+      expect(question.options, question.id).toHaveLength(5)
+
+      const alternativas = question.options.filter(
+        (o) => (o.weights[question.trait] ?? 0) === 0,
+      )
+      expect(
+        alternativas,
+        `${question.id} não tem alternativa fora da escada`,
+      ).toHaveLength(1)
+      expect(
+        Object.keys(alternativas[0].weights).length,
+        `${question.id}/${alternativas[0].id} informa poucos eixos`,
+      ).toBeGreaterThanOrEqual(2)
+    }
+  })
+
+  it('não põe duas perguntas do mesmo eixo em sequência', () => {
+    for (let i = 1; i < QUIZ.length; i++) {
+      expect(QUIZ[i].trait, `posição ${i}`).not.toBe(QUIZ[i - 1].trait)
     }
   })
 })
@@ -284,16 +334,37 @@ describe('validade — o Pokémon reflete quem respondeu', () => {
     // (o extremo inferior de `afeto`, por exemplo, é povoado por dark/fighting
     // já evoluídos). O que o motor garante, e o que este teste cobra, é
     // separação direcional forte entre as duas pontas.
-    for (const trait of TRAIT_IDS) {
-      const alto = match(POOL, personaFor(trait, 1))
-      const baixo = match(POOL, personaFor(trait, -1))
-      const separacao = alto.pokemon.traits[trait] - baixo.pokemon.traits[trait]
+    //
+    // Sobre VÁRIOS nomes, e não um só: o nome entra na semente do sorteio, então
+    // um único match mede a sorte daquele nome, não o motor. Este teste já
+    // passava por sorte — com a tabela de raridade anterior, 2 das 96
+    // combinações (6 eixos × 2 pontas × 8 nomes) caíam do lado errado, e o
+    // nome que o teste usava não era uma delas. A mediana é a propriedade;
+    // o sorteio individual tem direito à sua variedade.
+    const NOMES = ['', 'Ash', 'Thiago', 'Marina', 'Misty', 'Brock', 'Gary', 'Serena']
+    const mediana = (xs: number[]) =>
+      [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
 
-      expect(alto.pokemon.traits[trait], `${trait} ↑ → ${alto.pokemon.name}`)
-        .toBeGreaterThan(70)
-      expect(baixo.pokemon.traits[trait], `${trait} ↓ → ${baixo.pokemon.name}`)
-        .toBeLessThan(40)
-      expect(separacao, `separação em ${trait}`).toBeGreaterThan(45)
+    for (const trait of TRAIT_IDS) {
+      const altos = NOMES.map(
+        (name) => match(POOL, personaFor(trait, 1), { name }).pokemon.traits[trait],
+      )
+      const baixos = NOMES.map(
+        (name) => match(POOL, personaFor(trait, -1), { name }).pokemon.traits[trait],
+      )
+
+      expect(mediana(altos), `${trait} ↑ mediana`).toBeGreaterThan(70)
+      expect(mediana(baixos), `${trait} ↓ mediana`).toBeLessThan(40)
+      expect(mediana(altos) - mediana(baixos), `separação em ${trait}`).toBeGreaterThan(
+        45,
+      )
+
+      // e a maioria dos sorteios individuais tem que acompanhar a mediana
+      const certos =
+        altos.filter((v) => v > 60).length + baixos.filter((v) => v < 50).length
+      expect(certos, `${trait} — sorteios do lado certo`).toBeGreaterThan(
+        NOMES.length * 2 * 0.7,
+      )
     }
   })
 
@@ -353,20 +424,41 @@ describe('variedade e raridade', () => {
   })
 
   it('não concentra todo mundo no mesmo Pokémon', () => {
-    expect(ranked[0] / N, 'fatia do mais frequente').toBeLessThan(0.03)
+    // O limite era 3% e subiu junto com a fatia-alvo de ultra-raro: 10% do
+    // resultado divididos entre 12 espécies dá 0.83% cada NA MÉDIA, e a divisão
+    // é desigual porque algumas caem em regiões povoadas do espaço de
+    // personalidades. Slaking, o mais frequente, ficou em 3.5% aqui (2.1% no
+    // fluxo com contexto). É consequência aritmética do alvo, não regressão —
+    // o que este teste ainda pega é colapso de verdade.
+    expect(ranked[0] / N, 'fatia do mais frequente').toBeLessThan(0.05)
   })
 
-  it('torna lendários e míticos raríssimos', () => {
-    const share = (predicate: (id: number) => boolean) =>
-      samples.filter((s) => predicate(s.result.pokemon.id)).length / N
+  it('mantém os tiers raros nas fatias-alvo', () => {
+    // As fatias são pedido de produto: ultra-raro 10%, lendário 5%, mítico 1%
+    // (ver RARITY_WEIGHT). Por isso aqui vai FAIXA e não teto — errar para baixo
+    // é regressão do mesmo tamanho que errar para cima, e um teto sozinho
+    // deixaria a calibração silenciosamente desandar para zero.
+    const fatia = (tier: string) =>
+      samples.filter((s) => s.result.pokemon.rarity === tier).length / N
 
-    const lendarios = share(
-      (id) => POOL.find((p) => p.id === id)?.isLegendary ?? false,
-    )
-    const miticos = share((id) => POOL.find((p) => p.id === id)?.isMythical ?? false)
+    expect(fatia('ultra-raro'), 'fatia de ultra-raros').toBeGreaterThan(0.06)
+    expect(fatia('ultra-raro'), 'fatia de ultra-raros').toBeLessThan(0.15)
+    expect(fatia('lendario'), 'fatia de lendários').toBeGreaterThan(0.03)
+    expect(fatia('lendario'), 'fatia de lendários').toBeLessThan(0.08)
+    expect(fatia('mitico'), 'fatia de míticos').toBeGreaterThan(0.004)
+    expect(fatia('mitico'), 'fatia de míticos').toBeLessThan(0.025)
+  })
 
-    expect(lendarios, 'fatia de lendários').toBeLessThan(0.01)
-    expect(miticos, 'fatia de míticos').toBeLessThan(0.005)
+  it('faz raro pra cima acontecer de verdade', () => {
+    // a tabela antiga deixava raro+ em 8.8% destas amostras (só personalidade,
+    // sem contexto): metade da Pokédex era decorativa. Medido agora: 16.4% aqui
+    // e 20.9% no fluxo real, com ambiente e região respondidos
+    const raroPraCima =
+      samples.filter((s) =>
+        ['raro', 'ultra-raro', 'lendario', 'mitico'].includes(s.result.pokemon.rarity),
+      ).length / N
+
+    expect(raroPraCima, 'fatia de raro ou melhor').toBeGreaterThan(0.13)
   })
 
   it('ainda assim deixa qualquer Pokémon alcançável', () => {

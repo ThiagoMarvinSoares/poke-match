@@ -157,22 +157,40 @@ export function rarityTierOf(p: PokemonRecord): RarityTier {
 }
 
 /**
- * Peso de sorteio por raridade. Os raros precisam aparecer com chance "muito,
- * muito baixa" — daí a queda de ~3 ordens de grandeza entre um comum e um
- * mítico.
+ * Peso de sorteio por raridade.
  *
- * As três pontas mais raras foram reapertadas (de 0.035/0.006/0.0015) junto
- * com a queda de TEMPERATURE: com a afinidade voltando a mandar no sorteio, um
- * lendário que fosse o melhor match do perfil ganhava fácil demais, e a fatia
- * de lendários subia de 0.15% para 1.1%. Os dois parâmetros se compensam.
+ * A tabela não desce junto com a raridade, e isso é de propósito: as fatias de
+ * resultado são um pedido de produto — ultra-raro em 10%, lendário em 5%,
+ * mítico em 1% —, e estes pesos são a solução para esses alvos, não uma escala
+ * de "quão especial" cada tier é.
+ *
+ * Os números saem de `pnpm tsx scripts/calibra-raridade.ts`, que ajusta por
+ * iteração até as fatias baterem e mede o custo em afinidade a cada passo.
+ * Medido com estes pesos: ultra 9.9% · lendário 4.9% · mítico 1.0%.
+ *
+ * Por que 1239 em ultra-raro, um número que parece absurdo: são só 12 espécies
+ * (BST ≥ 600 fora de lendário/mítico), e elas chegam aos 60 finalistas em ~20%
+ * dos perfis. Para ocupar 10% do resultado, precisam ganhar em metade das vezes
+ * em que aparecem — e como competem com pesos de ordem 1, isso exige um peso
+ * dessa ordem. Na prática o tier virou "se um ultra-raro entrou nos finalistas,
+ * ele quase sempre leva".
+ *
+ * O preço, medido: o gap mediano até o melhor finalista foi de 0.6 para 0.8, o
+ * p90 de 4.8 para 5.8, e a correlação usuário↔Pokémon de 0.771 para 0.764. Tudo
+ * dentro do que a suíte cobra, mas a direção é essa — cada ponto de raridade
+ * sai de algum lugar da afinidade.
+ *
+ * Teto de cada tier (fração de perfis em que ele aparece entre os finalistas, o
+ * limite que nenhum peso ultrapassa): ultra-raro 20% · lendário 70% · mítico
+ * 43%. É o que torna estes alvos possíveis; um alvo de 25% em ultra-raro, não.
  */
 export const RARITY_WEIGHT: Record<RarityTier, number> = {
-  comum: 1,
-  incomum: 0.62,
-  raro: 0.22,
-  'ultra-raro': 0.018,
-  lendario: 0.0028,
-  mitico: 0.0007,
+  comum: 0.8,
+  incomum: 0.95,
+  raro: 1.6,
+  'ultra-raro': 1239,
+  lendario: 1.14,
+  mitico: 0.43,
 }
 
 export const RARITY_LABEL: Record<RarityTier, string> = {

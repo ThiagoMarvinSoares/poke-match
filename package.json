@@ -11,6 +11,9 @@
     "test:watch": "vitest",
     "dataset": "tsx scripts/build-dataset.ts",
     "validate": "tsx scripts/validate-matching.ts",
+    "chances": "tsx scripts/chances.ts",
+    "sweep:raridade": "tsx scripts/sweep-raridade.ts",
+    "calibra:raridade": "tsx scripts/calibra-raridade.ts",
     "validate:contexto": "tsx scripts/measure-context.ts"
   },
   "dependencies": {

@@ -22,7 +22,7 @@ const pressStart = Press_Start_2P({
 export const metadata: Metadata = {
   title: 'Pokématch — seu parceiro inicial',
   description:
-    'Responda doze perguntas sobre você e descubra qual Pokémon combina com a sua personalidade.',
+    'Responda trinta perguntas sobre você e descubra qual Pokémon combina com a sua personalidade.',
 }
 
 export const viewport: Viewport = {

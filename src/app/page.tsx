@@ -168,9 +168,9 @@ function Welcome() {
         </h1>
 
         <p className="hero-copy mt-4 max-w-sm animate-rise text-[15px] leading-relaxed text-white/90 [animation-delay:160ms]">
-          Doze perguntas sobre o seu jeito de ser. No fim, o Pokémon entre os{' '}
-          <strong className="font-semibold text-white">1.025</strong> da Pokédex que
-          mais combina com você — e o porquê, eixo por eixo.
+          Trinta perguntas — cinco para cada eixo do seu jeito de ser. No fim, o Pokémon
+          entre os <strong className="font-semibold text-white">1.025</strong> da
+          Pokédex que mais combina com você, e o porquê.
         </p>
 
         <Link

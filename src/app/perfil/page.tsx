@@ -20,7 +20,7 @@ export default function ProfilePage() {
 
         <h1 className="text-2xl font-bold">Você ainda não tem perfil</h1>
         <p className="mt-2 max-w-xs text-sm text-text-2">
-          Responda as doze perguntas para descobrir seus seis eixos e o Pokémon que
+          Responda as trinta perguntas para descobrir seus seis eixos e o Pokémon que
           combina com eles.
         </p>
         <Link
@@ -83,7 +83,10 @@ export default function ProfilePage() {
             const value = result.userTraits[trait.id]
 
             return (
-              <li key={trait.id} className="rounded-2xl border border-line bg-surface p-4">
+              <li
+                key={trait.id}
+                className="rounded-2xl border border-line bg-surface p-4"
+              >
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-semibold" style={{ color: trait.accent }}>
                     {trait.label}
@@ -118,12 +121,15 @@ export default function ProfilePage() {
         <h2 className="text-lg font-bold">Como o match foi calculado</h2>
         <ol className="mt-4 space-y-3">
           {[
-            'Suas doze respostas viram uma pontuação por eixo, calibrada para que o seu resultado ocupe a escala 0–100 inteira e não fique amontoado no meio.',
+            'Suas trinta respostas viram uma pontuação por eixo — cinco leituras independentes de cada um —, calibrada para que o seu resultado ocupe a escala 0–100 inteira e não fique amontoado no meio.',
             'Cada uma das 1.025 espécies é projetada nos mesmos seis eixos a partir de base stats, tipos, felicidade base, habitat, ritmo de crescimento e estágio evolutivo.',
             'A afinidade é a distância entre os dois vetores, com peso maior nos eixos em que você é mais marcante.',
             'Entre os 60 mais próximos, um sorteio com semente nas suas respostas escolhe o parceiro — e é onde a raridade entra, deixando lendários pouquíssimo prováveis.',
           ].map((step, index) => (
-            <li key={index} className="flex gap-3 rounded-2xl border border-line bg-surface p-4">
+            <li
+              key={index}
+              className="flex gap-3 rounded-2xl border border-line bg-surface p-4"
+            >
               <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-2 text-xs font-bold text-accent">
                 {index + 1}
               </span>
